@@ -174,6 +174,9 @@
 /* --- VOLT FIT Special Card Styling --- */
 .voltfit-card {
     border-color: rgba(0, 255, 249, 0.25);
+    /* Re-blurring behind the playing video every frame dropped scrolling to ~20fps;
+       the near-opaque background hides the blur anyway */
+    backdrop-filter: none;
     background: linear-gradient(145deg, rgba(15, 23, 42, 0.88) 0%, rgba(8, 14, 26, 0.94) 100%);
     position: relative;
     overflow: hidden;
