@@ -135,8 +135,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const roles = {
-        en: ['Senior Full-Stack Engineer', 'React Native Mobile Engineer', 'Software Architect'],
-        ar: ['مهندس برمجيات أول Full-Stack', 'مهندس تطبيقات React Native', 'معماري برمجيات']
+        en: ['Full-Stack Engineer', 'React Native Mobile Engineer', 'Software Architect'],
+        ar: ['مهندس برمجيات Full-Stack', 'مهندس تطبيقات React Native', 'معماري برمجيات']
     };
 
     // Initial Typed.js
@@ -173,13 +173,13 @@ document.addEventListener('DOMContentLoaded', () => {
         navServices: "الخدمات",
         navContact: "تواصل معي",
         greeting: "أهلاً، أنا سيف حسام",
-        heroDesc: "<strong>مهندس برمجيات أول Full-Stack وتطبيقات موبايل</strong>، أصمم وأطلق برمجيات إنتاجية من البداية للنهاية — من المعمارية والـ APIs لحد تطبيقات منشورة على Google Play. أبني تطبيقات موبايل تعمل بدون إنترنت (Offline-First) ومنصات ويب قابلة للتوسع باستخدام React و React Native و Laravel و Firebase.",
+        heroDesc: "<strong>مهندس برمجيات Full-Stack وتطبيقات موبايل</strong>، أصمم وأطلق برمجيات إنتاجية من البداية للنهاية — من المعمارية والـ APIs لحد تطبيقات منشورة على Google Play. أبني تطبيقات موبايل تعمل بدون إنترنت (Offline-First) ومنصات ويب قابلة للتوسع باستخدام React و React Native و Laravel و Firebase.",
         cv: "تحميل السيرة الذاتية",
         work: "شاهد أعمالي",
         aboutTitle: "الخبرة <span>وأسلوب العمل</span>",
         expDate: "2023 — حتى الآن",
         expCompany: "عمل حر (Freelance)",
-        expRole: "مهندس برمجيات أول Full-Stack وتطبيقات موبايل",
+        expRole: "مهندس برمجيات Full-Stack وتطبيقات موبايل",
         expList: [
             "صممت وبنيت ونشرت تطبيق VOLT FIT — منصة لياقة وتدريب تعمل بنظام Offline-First (React Native و Zustand و Firebase) ومتاحة على Google Play.",
             "سلّمت مواقع ومنصات ويب لعملاء من البداية للنهاية، منها شركة فريدة للتسويق.",
@@ -229,7 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sv3: "استشارات تقنية",
         sv3List: ["تحليل الأنظمة والمعمارية", "مراجعة تصميم قواعد البيانات والـ APIs", "تحويل الفكرة لخطة تنفيذ"],
         getInTouch: "يلا نبني حاجة سوا",
-        footerDesc: "متاح لأدوار هندسية أولى (Senior)، مشاريع حرة، واستشارات تقنية.",
+        footerDesc: "متاح لوظائف هندسية بدوام كامل، مشاريع حرة، واستشارات تقنية.",
         sayHello: "ابدأ محادثة",
         whatsapp: "راسلني واتساب",
         rights: "© 2026 سيف حسام. جميع الحقوق محفوظة."
