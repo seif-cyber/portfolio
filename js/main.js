@@ -295,20 +295,46 @@ document.addEventListener('DOMContentLoaded', () => {
     const maxScroll = () => scrollRoot.scrollHeight - window.innerHeight;
     const scrollToInstant = (top) => window.scrollTo({ top, behavior: 'instant' });
 
-    const updateThumb = () => {
-        const max = maxScroll();
+    // Sizes are measured only when the page or window changes size, so scrolling just moves
+    // the thumb with a transform and never forces a layout
+    let thumbTravel = 0;
+    let max = 0;
+    const measureThumb = () => {
+        max = maxScroll();
         scrollbar.style.visibility = max > 0 ? 'visible' : 'hidden';
         if (max <= 0) return;
         const trackHeight = scrollbar.clientHeight;
         const thumbHeight = Math.max(40, trackHeight * window.innerHeight / scrollRoot.scrollHeight);
         thumb.style.height = thumbHeight + 'px';
-        thumb.style.top = (trackHeight - thumbHeight) * (window.scrollY / max) + 'px';
+        thumbTravel = trackHeight - thumbHeight;
+        updateThumb();
     };
 
-    window.addEventListener('scroll', updateThumb, { passive: true });
-    window.addEventListener('resize', updateThumb);
-    window.addEventListener('load', updateThumb);
-    updateThumb();
+    let thumbFrame = 0;
+    const updateThumb = () => {
+        if (thumbFrame) return;
+        thumbFrame = requestAnimationFrame(() => {
+            thumbFrame = 0;
+            if (max > 0) thumb.style.transform = 'translateY(' + thumbTravel * (window.scrollY / max) + 'px)';
+        });
+    };
+
+    // Pause hover effects while the page is scrolling (see html.is-scrolling in reset.css)
+    let scrollIdle = 0;
+    const markScrolling = () => {
+        if (!scrollIdle) scrollRoot.classList.add('is-scrolling');
+        clearTimeout(scrollIdle);
+        scrollIdle = setTimeout(() => {
+            scrollIdle = 0;
+            scrollRoot.classList.remove('is-scrolling');
+        }, 150);
+    };
+
+    window.addEventListener('scroll', () => { updateThumb(); markScrolling(); }, { passive: true });
+    window.addEventListener('resize', measureThumb);
+    window.addEventListener('load', measureThumb);
+    if ('ResizeObserver' in window) new ResizeObserver(measureThumb).observe(document.body);
+    measureThumb();
 
     let dragOffset = null;
     const scrollFromPointer = (clientY) => {
@@ -320,7 +346,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     thumb.addEventListener('mousedown', (e) => {
         e.preventDefault();
-        dragOffset = e.clientY - thumb.offsetTop;
+        // The thumb moves by transform, so read its on-screen position rather than offsetTop
+        dragOffset = e.clientY - (thumb.getBoundingClientRect().top - scrollbar.getBoundingClientRect().top);
         scrollbar.classList.add('dragging');
     });
 

@@ -75,7 +75,7 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 15px;
     padding: 30px;
-    transition: all 0.4s ease;
+    transition: transform 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
     position: relative;
     overflow: hidden;
     backdrop-filter: blur(10px);
@@ -180,6 +180,22 @@
     background: linear-gradient(145deg, rgba(15, 23, 42, 0.88) 0%, rgba(8, 14, 26, 0.94) 100%);
     position: relative;
     overflow: hidden;
+    transition: border-color 0.4s ease;
+}
+
+/* This card spans the whole row (video + screenshots), so lifting it, animating its shadow or
+   sweeping a light across it repaints a huge area on every hover; keep only the border glow */
+.voltfit-card:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.voltfit-card::before {
+    display: none;
+}
+
+.voltfit-card .tag {
+    transition: none;
 }
 
 .voltfit-video-container {

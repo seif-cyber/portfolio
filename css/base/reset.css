@@ -61,6 +61,12 @@ body {
     transition: transform 0.1s ease, opacity 0.1s ease;
 }
 
+/* While scrolling, skip hover effects: the cards sliding under a still mouse would
+   otherwise start repaint-heavy hover transitions on every frame (toggled in js/main.js) */
+html.is-scrolling body {
+    pointer-events: none;
+}
+
 /* The custom circle replaces the system cursor everywhere, including buttons and links */
 @media (hover: hover) {
     body * {
@@ -142,8 +148,10 @@ body {
 
     .page-scrollbar-thumb {
         position: absolute;
+        top: 0;
         left: 2px;
         right: 2px;
+        will-change: transform;
         min-height: 40px;
         background: var(--primary);
         border-radius: 5px;
