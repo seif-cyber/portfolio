@@ -524,6 +524,39 @@
       display: flex; align-items: center; gap: 8px;
       font-weight: 700; font-size: 0.98rem; letter-spacing: -0.005em; color: #f7f9fe;
     }
+    /* TikTok follower count: gold stat on the right of the row, with a shine passing over it */
+    .followers {
+      position: relative; z-index: 1; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: flex-end; line-height: 1;
+      margin-right: 2px;
+    }
+    .followers[hidden] { display: none; }
+    .followers b {
+      font-family: 'Orbitron', 'Inter', sans-serif; font-weight: 900; font-size: 1.12rem; letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      background:
+        linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.95) 50%, rgba(255,255,255,0) 60%),
+        linear-gradient(180deg, #fff6d0 0%, #ffd56a 50%, #c8902a 100%);
+      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
+      background-position: 150% 0, 0 0;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 8px rgba(255, 200, 80, 0.35));
+      animation: goldShine 3.6s ease-in-out 1.4s infinite;
+    }
+    @keyframes goldShine {
+      0%, 55% { background-position: 150% 0, 0 0; }
+      100% { background-position: -50% 0, 0 0; }
+    }
+    .followers small {
+      margin-top: 6px; display: flex; align-items: center; gap: 5px;
+      font: 700 0.56rem 'Chakra Petch', sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: #d9bf7a;
+    }
+    .followers .live {
+      width: 5px; height: 5px; border-radius: 50%; background: #ffcf4a;
+      box-shadow: 0 0 6px #ffcf4a;
+    }
+    /* Very small phones: no room for both the VIBES tag and the count, keep the count. */
+    @media (max-width: 374px) { .link.tt .tag { display: none; } .followers b { font-size: 1rem; } .followers small { letter-spacing: 0.12em; } }
     .t2 {
       margin-top: 3px; color: var(--muted); font-size: 0.79rem; font-weight: 500;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -885,6 +918,14 @@
           <span class="go"><svg class="i"><use href="#i-chevron-right"/></svg></span>
         </a>
 
+        <a class="link tt" href="https://www.tiktok.com/@khoz3a" target="_blank" rel="noopener">
+          <span class="link-glow" aria-hidden="true"></span>
+          <span class="ico"><svg class="i"><use href="#i-tiktok"/></svg></span>
+          <span class="txt"><span class="t1">TikTok <span class="tag">Vibes</span></span><span class="t2">@khoz3a</span></span>
+          <span class="followers" hidden title="TikTok followers"><b data-followers>0</b><small><i class="live" aria-hidden="true"></i>Followers</small></span>
+          <span class="go"><svg class="i"><use href="#i-chevron-right"/></svg></span>
+        </a>
+
         <a class="link ig" href="https://www.instagram.com/khoz3a" target="_blank" rel="noopener">
           <span class="link-glow" aria-hidden="true"></span>
           <span class="ico"><svg class="i"><use href="#i-instagram"/></svg></span>
@@ -903,13 +944,6 @@
           <span class="link-glow" aria-hidden="true"></span>
           <span class="ico"><svg class="i"><use href="#i-flag"/></svg></span>
           <span class="txt"><span class="t1">Facebook Page <span class="tag">Content</span></span><span class="t2">Follow my social page</span></span>
-          <span class="go"><svg class="i"><use href="#i-chevron-right"/></svg></span>
-        </a>
-
-        <a class="link tt" href="https://www.tiktok.com/@khoz3a" target="_blank" rel="noopener">
-          <span class="link-glow" aria-hidden="true"></span>
-          <span class="ico"><svg class="i"><use href="#i-tiktok"/></svg></span>
-          <span class="txt"><span class="t1">TikTok <span class="tag">Vibes</span></span><span class="t2">@khoz3a</span></span>
           <span class="go"><svg class="i"><use href="#i-chevron-right"/></svg></span>
         </a>
 
@@ -992,6 +1026,36 @@
       function bgReady() { root.classList.add('bg-ready'); }
       if (document.readyState === 'complete') bgReady();
       else window.addEventListener('load', bgReady);
+
+      // TikTok follower count, kept up to date by .github/workflows/tiktok-followers.yml.
+      // If the file is missing or empty, the row just shows the handle.
+      (function () {
+        var box = document.querySelector('.link.tt .followers');
+        if (!box || !window.fetch) return;
+        var out = box.querySelector('[data-followers]');
+        function fmt(n) {
+          // Rounded down, so the card never shows more followers than there are.
+          if (n >= 1e6) return String(Math.floor(n / (n >= 1e7 ? 1e6 : 1e5)) / (n >= 1e7 ? 1 : 10)) + 'M';
+          if (n >= 1e4) return String(Math.floor(n / (n >= 1e5 ? 1e3 : 1e2)) / (n >= 1e5 ? 1 : 10)) + 'K';
+          return n.toLocaleString('en-US');
+        }
+        fetch('/assets/data/social.json', { cache: 'no-cache' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            var n = d && d.tiktok && d.tiktok.followers;
+            if (typeof n !== 'number' || n < 0) return;
+            box.hidden = false;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { out.textContent = fmt(n); return; }
+            var t0 = 0, dur = 1100;
+            (function step(t) {
+              if (!t0) t0 = t;
+              var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+              out.textContent = fmt(Math.round(n * e));
+              if (k < 1) requestAnimationFrame(step);
+            })(performance.now());
+          })
+          .catch(function () {});
+      })();
 
       // Save contact (vCard)
       document.getElementById('saveContact').addEventListener('click', function () {

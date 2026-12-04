@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ربط TikTok | Seif Hossam</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#04060b">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon_io/favicon-32x32.png">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Tahoma, sans-serif;
+      color: #f5f8fd; -webkit-font-smoothing: antialiased; line-height: 1.7;
+      background: radial-gradient(circle at 15% 10%, rgba(0,180,255,.14), transparent 45%),
+                  radial-gradient(circle at 85% 90%, rgba(0,230,118,.12), transparent 45%), #04060b;
+      padding: 32px 18px;
+    }
+    main { max-width: 560px; margin: 0 auto; background: rgba(11,16,28,.82); border: 1px solid rgba(255,255,255,.1);
+           border-radius: 24px; padding: 28px 22px; box-shadow: 0 30px 70px -30px rgba(0,0,0,.9); }
+    h1 { font-size: 1.35rem; margin-bottom: 6px; }
+    h2 { font-size: 1rem; margin: 20px 0 6px; color: #00e676; }
+    p, li { color: #c9d3e4; font-size: .95rem; }
+    ul, ol { padding-inline-start: 22px; margin: 6px 0; }
+    a { color: #00b4ff; }
+    .muted { color: #8a94a8; font-size: .85rem; }
+    .back { display: inline-block; margin-top: 22px; font-size: .9rem; }
+    label { display: block; margin: 14px 0 6px; font-size: .9rem; color: #c9d3e4; }
+    input {
+      width: 100%; padding: 12px 14px; border-radius: 12px; direction: ltr;
+      background: #070b14; border: 1px solid rgba(255,255,255,.14); color: #fff; font: 500 .95rem monospace;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px;
+      width: 100%; padding: 14px; border: 0; border-radius: 14px; cursor: pointer;
+      background: linear-gradient(135deg, #25f4ee, #fe2c55); color: #fff; font: 800 1rem inherit;
+    }
+    .btn.green { background: linear-gradient(135deg, #00e676, #00b4ff); color: #03140a; }
+    .code {
+      margin-top: 10px; padding: 14px; border-radius: 12px; direction: ltr; word-break: break-all;
+      background: #070b14; border: 1px dashed rgba(0,230,118,.5); font: 600 .9rem monospace; color: #b9ffd9;
+    }
+    .err { color: #ff6b81; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ربط TikTok بالكارت</h1>
+    <p class="muted">صفحة إعداد لمرة واحدة، عشان عدد الفولورز يتحدّث لوحده على seifhossam.com/card</p>
+
+    <!-- Step 1: start the login -->
+    <section id="start">
+      <h2>1) افتح تسجيل الدخول</h2>
+      <p>الصق الـ <b>Client key</b> بتاع الـ App (مش الـ Client secret) واضغط الزرار، وبعدين اضغط <b>Allow</b> في التيك توك.</p>
+      <label for="ck">Client key</label>
+      <input id="ck" autocomplete="off" spellcheck="false" placeholder="aw1b2c3d4e5f...">
+      <button class="btn" id="go" type="button">افتح TikTok واسمح</button>
+    </section>
+
+    <!-- Step 2: TikTok sent us back here with a code -->
+    <section id="got" hidden>
+      <h2>2) انسخ الكود ده</h2>
+      <div class="code" id="code"></div>
+      <button class="btn green" id="copy" type="button">انسخ الكود</button>
+      <h2>3) شغّل المهمة على GitHub بسرعة (الكود بيخلص بعد دقايق)</h2>
+      <ol>
+        <li>افتح الريبو على GitHub ← <b>Actions</b> ← <b>TikTok followers</b>.</li>
+        <li>اضغط <b>Run workflow</b>، والصق الكود في خانة <b>auth_code</b>، واضغط <b>Run workflow</b>.</li>
+        <li>لما تخلص بعلامة صح خضرا، عدد الفولورز هيظهر على الكارت خلال دقيقتين.</li>
+      </ol>
+    </section>
+
+    <p id="error" class="err" hidden></p>
+    <a class="back" href="/card/">← الرجوع للكارت</a>
+  </main>
+
+  <script>
+    (function () {
+      var REDIRECT = 'https://seifhossam.com/card/tiktok-callback/';
+      var q = new URLSearchParams(location.search);
+      var ck = document.getElementById('ck');
+      try { ck.value = localStorage.getItem('tt_client_key') || ''; } catch (e) {}
+
+      document.getElementById('go').addEventListener('click', function () {
+        var key = ck.value.trim();
+        if (!key) { ck.focus(); return; }
+        try { localStorage.setItem('tt_client_key', key); } catch (e) {}
+        var state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        try { sessionStorage.setItem('tt_state', state); } catch (e) {}
+        location.href = 'https://www.tiktok.com/v2/auth/authorize/?' + new URLSearchParams({
+          client_key: key,
+          scope: 'user.info.basic,user.info.stats',
+          response_type: 'code',
+          redirect_uri: REDIRECT,
+          state: state
+        }).toString();
+      });
+
+      var err = document.getElementById('error');
+      if (q.get('error')) {
+        err.hidden = false;
+        err.textContent = 'التيك توك رجّع خطأ: ' + q.get('error') + (q.get('error_description') ? ' — ' + q.get('error_description') : '');
+      }
+
+      var code = q.get('code');
+      if (code) {
+        var expected = null;
+        try { expected = sessionStorage.getItem('tt_state'); } catch (e) {}
+        if (expected && q.get('state') !== expected) {
+          err.hidden = false;
+          err.textContent = 'الرابط ده مش من نفس الجلسة. ابدأ من أول وجديد.';
+          return;
+        }
+        document.getElementById('start').hidden = true;
+        document.getElementById('got').hidden = false;
+        document.getElementById('code').textContent = code;
+        // Drop the code from the address bar so it isn't left in history.
+        history.replaceState(null, '', location.pathname);
+        document.getElementById('copy').addEventListener('click', function () {
+          var b = this;
+          navigator.clipboard.writeText(code).then(function () { b.textContent = 'اتنسخ ✓'; });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
