@@ -524,35 +524,39 @@
       display: flex; align-items: center; gap: 8px;
       font-weight: 700; font-size: 0.98rem; letter-spacing: -0.005em; color: #f7f9fe;
     }
-    /* TikTok follower badge: gold edge, live dot, gold gradient number */
-    .t2.t2-tt { display: flex; align-items: center; gap: 8px; overflow: visible; }
+    /* TikTok follower count: gold stat on the right of the row, with a shine passing over it */
     .followers {
-      position: relative; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
-      padding: 3px 9px 3px 8px; border-radius: 999px;
-      background: linear-gradient(#120e06, #0c0a06) padding-box,
-                  linear-gradient(100deg, #8a6a1f, #ffe08a 35%, #d4a537 60%, #fff1b8 80%, #9c7424) border-box;
-      border: 1px solid transparent;
-      box-shadow: 0 0 12px -3px rgba(255, 200, 80, 0.55), inset 0 1px 0 rgba(255, 236, 170, 0.18);
-      font-size: 0.74rem; line-height: 1.2; color: #c9d3e4;
-    }
-    .followers svg { font-size: 0.8rem; color: #f5c451; }
-    .followers b {
-      font-family: 'Orbitron', 'Inter', sans-serif; font-weight: 800; font-size: 0.8rem; letter-spacing: 0.02em;
-      font-variant-numeric: tabular-nums;
-      background: linear-gradient(180deg, #fff6d0 0%, #ffd56a 45%, #d9a233 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .followers em { font-style: normal; font-weight: 600; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #d9bf7a; }
-    .followers .live {
-      width: 6px; height: 6px; border-radius: 50%; background: #ffcf4a;
-      box-shadow: 0 0 0 0 rgba(255, 207, 74, 0.6); animation: livePing 2s ease-out infinite;
-    }
-    @keyframes livePing {
-      0% { box-shadow: 0 0 0 0 rgba(255, 207, 74, 0.6); }
-      80%, 100% { box-shadow: 0 0 0 6px rgba(255, 207, 74, 0); }
+      position: relative; z-index: 1; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: flex-end; line-height: 1;
+      margin-right: 2px;
     }
     .followers[hidden] { display: none; }
-    @media (max-width: 404px) { .followers em { display: none; } }
+    .followers b {
+      font-family: 'Orbitron', 'Inter', sans-serif; font-weight: 900; font-size: 1.12rem; letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      background:
+        linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.95) 50%, rgba(255,255,255,0) 60%),
+        linear-gradient(180deg, #fff6d0 0%, #ffd56a 50%, #c8902a 100%);
+      background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
+      background-position: 150% 0, 0 0;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 8px rgba(255, 200, 80, 0.35));
+      animation: goldShine 3.6s ease-in-out 1.4s infinite;
+    }
+    @keyframes goldShine {
+      0%, 55% { background-position: 150% 0, 0 0; }
+      100% { background-position: -50% 0, 0 0; }
+    }
+    .followers small {
+      margin-top: 6px; display: flex; align-items: center; gap: 5px;
+      font: 700 0.56rem 'Chakra Petch', sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: #d9bf7a;
+    }
+    .followers .live {
+      width: 5px; height: 5px; border-radius: 50%; background: #ffcf4a;
+      box-shadow: 0 0 6px #ffcf4a;
+    }
+    /* Very small phones: no room for both the VIBES tag and the count, keep the count. */
+    @media (max-width: 374px) { .link.tt .tag { display: none; } .followers b { font-size: 1rem; } .followers small { letter-spacing: 0.12em; } }
     .t2 {
       margin-top: 3px; color: var(--muted); font-size: 0.79rem; font-weight: 500;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -822,7 +826,6 @@
       <symbol id="i-linkedin-in" viewBox="0 0 448 512"><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 76.7V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"/></symbol>
       <symbol id="i-phone" viewBox="0 0 512 512"><path d="M164.9 24.6c-7.7-18.6-28-28.5-47.4-23.2l-88 24C12.1 30.2 0 46 0 64C0 311.4 200.6 512 448 512c18 0 33.8-12.1 38.6-29.5l24-88c5.3-19.4-4.6-39.7-23.2-47.4l-96-40c-16.3-6.8-35.2-2.1-46.3 11.6L304.7 368C234.3 334.7 177.3 277.7 144 207.3L193.3 167c13.7-11.2 18.4-30 11.6-46.3l-40-96z"/></symbol>
       <symbol id="i-envelope" viewBox="0 0 512 512"><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48L48 64zM0 176L0 384c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-208L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"/></symbol>
-      <symbol id="i-users" viewBox="0 0 640 512"><path d="M144 0a80 80 0 1 1 0 160A80 80 0 1 1 144 0zM512 0a80 80 0 1 1 0 160A80 80 0 1 1 512 0zM0 298.7C0 239.8 47.8 192 106.7 192l42.7 0c15.9 0 31 3.5 44.6 9.7c-1.3 7.2-1.9 14.7-1.9 22.3c0 38.2 16.8 72.5 43.3 96c-.2 0-.4 0-.7 0L21.3 320C9.6 320 0 310.4 0 298.7zM405.3 320c-.2 0-.4 0-.7 0c26.6-23.5 43.3-57.8 43.3-96c0-7.6-.7-15-1.9-22.3c13.6-6.3 28.7-9.7 44.6-9.7l42.7 0C592.2 192 640 239.8 640 298.7c0 11.8-9.6 21.3-21.3 21.3l-213.3 0zM224 224a96 96 0 1 1 192 0 96 96 0 1 1 -192 0zM128 485.3C128 411.7 187.7 352 261.3 352l117.3 0C452.3 352 512 411.7 512 485.3c0 14.7-11.9 26.7-26.7 26.7l-330.7 0c-14.7 0-26.7-11.9-26.7-26.7z"/></symbol>
       <symbol id="i-user-plus" viewBox="0 0 640 512"><path d="M96 128a128 128 0 1 1 256 0A128 128 0 1 1 96 128zM0 482.3C0 383.8 79.8 304 178.3 304l91.4 0C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7L29.7 512C13.3 512 0 498.7 0 482.3zM504 312l0-64-64 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l64 0 0-64c0-13.3 10.7-24 24-24s24 10.7 24 24l0 64 64 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-64 0 0 64c0 13.3-10.7 24-24 24s-24-10.7-24-24z"/></symbol>
       <symbol id="i-share-nodes" viewBox="0 0 448 512"><path d="M352 224c53 0 96-43 96-96s-43-96-96-96s-96 43-96 96c0 4 .2 8 .7 11.9l-94.1 47C145.4 170.2 121.9 160 96 160c-53 0-96 43-96 96s43 96 96 96c25.9 0 49.4-10.2 66.6-26.9l94.1 47c-.5 3.9-.7 7.8-.7 11.9c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-25.9 0-49.4 10.2-66.6 26.9l-94.1-47c.5-3.9 .7-7.8 .7-11.9s-.2-8-.7-11.9l94.1-47C302.6 213.8 326.1 224 352 224z"/></symbol>
       <symbol id="i-globe" viewBox="0 0 512 512"><path d="M352 256c0 22.2-1.2 43.6-3.3 64l-185.3 0c-2.2-20.4-3.3-41.8-3.3-64s1.2-43.6 3.3-64l185.3 0c2.2 20.4 3.3 41.8 3.3 64zm28.8-64l123.1 0c5.3 20.5 8.1 41.9 8.1 64s-2.8 43.5-8.1 64l-123.1 0c2.1-20.6 3.2-42 3.2-64s-1.1-43.4-3.2-64zm112.6-32l-116.7 0c-10-63.9-29.8-117.4-55.3-151.6c78.3 20.7 142 77.5 171.9 151.6zm-149.1 0l-176.6 0c6.1-36.4 15.5-68.6 27-94.7c10.5-23.6 22.2-40.7 33.5-51.5C239.4 3.2 248.7 0 256 0s16.6 3.2 27.8 13.8c11.3 10.8 23 27.9 33.5 51.5c11.6 26 20.9 58.2 27 94.7zm-209 0L18.6 160C48.6 85.9 112.2 29.1 190.6 8.4C165.1 42.6 145.3 96.1 135.3 160zM8.1 192l123.1 0c-2.1 20.6-3.2 42-3.2 64s1.1-43.4 3.2 64L8.1 320C2.8 299.5 0 278.1 0 256s2.8-43.5 8.1-64zM194.7 446.6c-11.6-26-20.9-58.2-27-94.6l176.6 0c-6.1 36.4-15.5 68.6-27 94.6c-10.5 23.6-22.2 40.7-33.5 51.5C272.6 508.8 263.3 512 256 512s-16.6-3.2-27.8-13.8c-11.3-10.8-23-27.9-33.5-51.5zM135.3 352c10 63.9 29.8 117.4 55.3 151.6C112.2 482.9 48.6 426.1 18.6 352l116.7 0zm358.1 0c-30 74.1-93.6 130.9-171.9 151.6c25.5-34.2 45.2-87.7 55.3-151.6l116.7 0z"/></symbol>
@@ -918,7 +921,8 @@
         <a class="link tt" href="https://www.tiktok.com/@khoz3a" target="_blank" rel="noopener">
           <span class="link-glow" aria-hidden="true"></span>
           <span class="ico"><svg class="i"><use href="#i-tiktok"/></svg></span>
-          <span class="txt"><span class="t1">TikTok <span class="tag">Vibes</span></span><span class="t2 t2-tt">@khoz3a<span class="followers" hidden title="TikTok followers"><i class="live" aria-hidden="true"></i><svg class="i"><use href="#i-users"/></svg><b data-followers>0</b><em>followers</em></span></span></span>
+          <span class="txt"><span class="t1">TikTok <span class="tag">Vibes</span></span><span class="t2">@khoz3a</span></span>
+          <span class="followers" hidden title="TikTok followers"><b data-followers>0</b><small><i class="live" aria-hidden="true"></i>Followers</small></span>
           <span class="go"><svg class="i"><use href="#i-chevron-right"/></svg></span>
         </a>
 
