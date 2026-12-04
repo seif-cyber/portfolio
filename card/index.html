@@ -47,7 +47,6 @@
       --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
       --mx: 0;
       --my: 0;
-      --sy: 0;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -82,6 +81,7 @@
       pointer-events: none;
       overflow: hidden;
       background: #03050a;
+      contain: strict;
     }
 
     /* Ambient Dual-Energy Light Pools */
@@ -102,13 +102,10 @@
       left: 50%;
       width: min(1300px, 140vw);
       aspect-ratio: 8 / 3;
-      transform: translate3d(calc(-50% + var(--mx) * -10px), calc(var(--sy) * -0.06px), 0);
-      background: url("/assets/images/card/khoz3a-banner.webp") center / cover no-repeat;
+      transform: translate3d(calc(-50% + var(--mx) * -10px), 0, 0);
+      /* blur, saturation, fade and screen blend are baked into the image */
+      background: url("/assets/images/card/banner-echo.webp") center / 100% 100% no-repeat;
       opacity: 0.18;
-      filter: blur(18px) saturate(1.3);
-      mix-blend-mode: screen;
-      -webkit-mask-image: radial-gradient(ellipse 65% 60% at 50% 35%, #000 15%, rgba(0,0,0,0) 78%);
-      mask-image: radial-gradient(ellipse 65% 60% at 50% 35%, #000 15%, rgba(0,0,0,0) 78%);
     }
 
     /* Shadow Portrait & Motorcycle Layers */
@@ -117,21 +114,18 @@
       background-repeat: no-repeat;
       background-size: cover;
       background-position: center;
-      mix-blend-mode: lighten;
-      will-change: transform;
-      filter: contrast(1.08);
-      -webkit-mask-image: radial-gradient(ellipse 66% 66% at 50% 48%, rgba(0,0,0,1) 22%, rgba(0,0,0,0.55) 56%, rgba(0,0,0,0) 88%);
-      mask-image: radial-gradient(ellipse 66% 66% at 50% 48%, rgba(0,0,0,1) 22%, rgba(0,0,0,0.55) 56%, rgba(0,0,0,0) 88%);
+      /* The edge fade, contrast and "lighten" blend are baked into the -m.webp images:
+         live blend modes, masks and filters here made phone scrolling stutter. */
     }
 
     /* Background photos load after the page is shown (class added by JS), so the
        links appear first on a slow connection after an NFC tap. */
     .shadow-art { transition: opacity 0.9s ease; }
     html:not(.bg-ready) .shadow-art { opacity: 0 !important; }
-    .bg-ready .s-cbr   { background-image: url("/assets/images/card/bg-cbr.webp"); }
-    .bg-ready .s-chest { background-image: url("/assets/images/card/bg-chest.webp"); }
-    .bg-ready .s-flex  { background-image: url("/assets/images/card/bg-flex.webp"); }
-    .bg-ready .s-back  { background-image: url("/assets/images/card/bg-back.webp"); }
+    .bg-ready .s-cbr   { background-image: url("/assets/images/card/bg-cbr-m.webp"); }
+    .bg-ready .s-chest { background-image: url("/assets/images/card/bg-chest-m.webp"); }
+    .bg-ready .s-flex  { background-image: url("/assets/images/card/bg-flex-m.webp"); }
+    .bg-ready .s-back  { background-image: url("/assets/images/card/bg-back-m.webp"); }
 
     /* 1. Upper-Left: Honda CBR Motorcycle emerging from dusk & sparks */
     .s-cbr {
@@ -140,7 +134,7 @@
       width: clamp(320px, 44vw, 660px);
       height: clamp(360px, 56vh, 680px);
       opacity: 0.48;
-      transform: translate3d(calc(var(--mx) * -18px), calc(var(--my) * -12px + var(--sy) * -0.09px), 0);
+      transform: translate3d(calc(var(--mx) * -18px), calc(var(--my) * -12px), 0);
     }
 
     /* 2. Upper-Right: Chiaroscuro Side-Chest Titan */
@@ -150,7 +144,7 @@
       width: clamp(300px, 42vw, 620px);
       height: clamp(360px, 58vh, 700px);
       opacity: 0.56;
-      transform: translate3d(calc(var(--mx) * 18px), calc(var(--my) * -14px + var(--sy) * -0.07px), 0);
+      transform: translate3d(calc(var(--mx) * 18px), calc(var(--my) * -14px), 0);
     }
 
     /* 3. Lower-Left: Red Neon Gym Flex Silhouette */
@@ -160,7 +154,7 @@
       width: clamp(290px, 38vw, 560px);
       height: clamp(360px, 56vh, 680px);
       opacity: 0.46;
-      transform: translate3d(calc(var(--mx) * -14px), calc(var(--my) * 14px + var(--sy) * -0.05px), 0);
+      transform: translate3d(calc(var(--mx) * -14px), calc(var(--my) * 14px), 0);
     }
 
     /* 4. Lower-Right: Overhead LED Back Double-Bicep Pose */
@@ -170,7 +164,7 @@
       width: clamp(320px, 45vw, 660px);
       height: clamp(340px, 54vh, 640px);
       opacity: 0.52;
-      transform: translate3d(calc(var(--mx) * 15px), calc(var(--my) * 12px + var(--sy) * -0.08px), 0);
+      transform: translate3d(calc(var(--mx) * 15px), calc(var(--my) * 12px), 0);
     }
 
     /* Mobile / Narrow Viewport Tuning: weave shadows along scroll depth so all 4 shine clearly behind the glass UI */
@@ -362,8 +356,7 @@
     }
     .avatar::after {
       content: ""; position: absolute; inset: -12px; border-radius: 50%; z-index: -1;
-      background: radial-gradient(circle, rgba(0, 230, 118, 0.36) 0%, rgba(0, 180, 255, 0.24) 46%, rgba(0, 0, 0, 0) 74%);
-      filter: blur(8px);
+      background: radial-gradient(circle closest-side, rgba(0, 230, 118, 0.26) 55%, rgba(0, 180, 255, 0.12) 78%, rgba(0, 0, 0, 0) 100%);
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -1097,78 +1090,64 @@
         }
       });
 
-      // Smooth 60fps Parallax for Shadow Mural Layers + Rising Forge Embers
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        var targetX = 0, targetY = 0, curX = 0, curY = 0, scrollY = window.scrollY || 0;
-        var lastMx = '', lastMy = '', lastSy = -1;
-
+      // Desktop only: mouse parallax for the background + rising sparks (30 fps).
+      // Phones skip all of this, so scrolling stays smooth.
+      var desktop = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var canvas = document.getElementById('sparks');
+      if (!desktop || calm) {
+        if (canvas) canvas.remove();
+      } else {
+        var targetX = 0, targetY = 0, curX = 0, curY = 0, lastMx = '', lastMy = '';
         window.addEventListener('pointermove', function (e) {
-          if (e.pointerType === 'touch') return;
           targetX = (e.clientX / window.innerWidth - 0.5) * 2;
           targetY = (e.clientY / window.innerHeight - 0.5) * 2;
         }, { passive: true });
 
-        window.addEventListener('scroll', function () {
-          scrollY = window.scrollY || window.pageYOffset || 0;
-        }, { passive: true });
-
-        var canvas = document.getElementById('sparks');
         var ctx = canvas ? canvas.getContext('2d') : null;
         var w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
         var palette = ['255,106,26', '0,180,255', '0,230,118'];
         var pts = [];
-
         function resize() {
-          if (!canvas || !ctx) return;
-          w = window.innerWidth;
-          h = window.innerHeight;
-          canvas.width = w * dpr;
-          canvas.height = h * dpr;
+          if (!ctx) return;
+          w = window.innerWidth; h = window.innerHeight;
+          canvas.width = w * dpr; canvas.height = h * dpr;
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
         resize();
         window.addEventListener('resize', resize, { passive: true });
-
         for (var i = 0; i < 28; i++) {
           pts.push({
-            x: Math.random() * (w || 800),
-            y: Math.random() * (h || 800),
+            x: Math.random() * (w || 800), y: Math.random() * (h || 800),
             r: Math.random() * 1.6 + 0.55,
-            vx: (Math.random() - 0.5) * 0.24,
-            vy: -(Math.random() * 0.38 + 0.14),
-            a: Math.random() * 0.55 + 0.16,
-            c: palette[i % palette.length]
+            vx: (Math.random() - 0.5) * 0.48, vy: -(Math.random() * 0.76 + 0.28),
+            a: Math.random() * 0.55 + 0.16, c: palette[i % palette.length]
           });
         }
 
-        function tick() {
-          if (!document.hidden) {
-            curX += (targetX - curX) * 0.06;
-            curY += (targetY - curY) * 0.06;
-            // Only touch the CSS variables when they actually change:
-            // writing them every frame restyles the whole page 60x a second.
-            var mx = curX.toFixed(3), my = curY.toFixed(3), sy = Math.round(scrollY);
-            if (mx !== lastMx) { root.style.setProperty('--mx', mx); lastMx = mx; }
-            if (my !== lastMy) { root.style.setProperty('--my', my); lastMy = my; }
-            if (sy !== lastSy) { root.style.setProperty('--sy', sy); lastSy = sy; }
-
-            if (ctx) {
-              ctx.clearRect(0, 0, w, h);
-              for (var j = 0; j < pts.length; j++) {
-                var p = pts[j];
-                p.x += p.vx;
-                p.y += p.vy;
-                if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
-                if (p.x < -10) p.x = w + 10;
-                if (p.x > w + 10) p.x = -10;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(' + p.c + ',' + p.a + ')';
-                ctx.fill();
-              }
-            }
-          }
+        var last = 0;
+        function tick(now) {
           requestAnimationFrame(tick);
+          if (document.hidden || now - last < 33) return; // ~30 fps
+          last = now;
+          curX += (targetX - curX) * 0.12;
+          curY += (targetY - curY) * 0.12;
+          var mx = curX.toFixed(3), my = curY.toFixed(3);
+          if (mx !== lastMx) { root.style.setProperty('--mx', mx); lastMx = mx; }
+          if (my !== lastMy) { root.style.setProperty('--my', my); lastMy = my; }
+          if (!ctx) return;
+          ctx.clearRect(0, 0, w, h);
+          for (var j = 0; j < pts.length; j++) {
+            var p = pts[j];
+            p.x += p.vx; p.y += p.vy;
+            if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+            if (p.x < -10) p.x = w + 10;
+            if (p.x > w + 10) p.x = -10;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(' + p.c + ',' + p.a + ')';
+            ctx.fill();
+          }
         }
         requestAnimationFrame(tick);
       }
