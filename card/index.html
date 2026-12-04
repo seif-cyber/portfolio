@@ -112,7 +112,7 @@
     .shadow-art {
       position: absolute;
       background-repeat: no-repeat;
-      background-size: cover;
+      background-size: contain; /* whole photo always visible: the soft fade never gets cropped */
       background-position: center;
       /* The edge fade, contrast and "lighten" blend are baked into the -m.webp images:
          live blend modes, masks and filters here made phone scrolling stutter. */
@@ -127,77 +127,23 @@
     .bg-ready .s-flex  { background-image: url("/assets/images/card/bg-flex-m.webp"); }
     .bg-ready .s-back  { background-image: url("/assets/images/card/bg-back-m.webp"); }
 
-    /* 1. Upper-Left: Honda CBR Motorcycle emerging from dusk & sparks */
-    .s-cbr {
-      top: 2%;
-      left: -4%;
-      width: clamp(320px, 44vw, 660px);
-      height: clamp(360px, 56vh, 680px);
-      opacity: 0.74;
-      transform: translate3d(calc(var(--mx) * -18px), calc(var(--my) * -12px), 0);
-    }
+    /* Desktop: one photo per corner, left and right of the centre column. */
+    .s-cbr   { top: -2vh;   left: -2vw;  width: 44vw; height: 60vh; opacity: 0.78;
+               transform: translate3d(calc(var(--mx) * -18px), calc(var(--my) * -12px), 0); }
+    .s-chest { top: -2vh;   right: -2vw; width: 44vw; height: 60vh; opacity: 0.82;
+               transform: translate3d(calc(var(--mx) * 18px), calc(var(--my) * -14px), 0); }
+    .s-flex  { bottom: -4vh; left: -2vw;  width: 42vw; height: 60vh; opacity: 0.76;
+               transform: translate3d(calc(var(--mx) * -14px), calc(var(--my) * 14px), 0); }
+    .s-back  { bottom: -4vh; right: -2vw; width: 44vw; height: 60vh; opacity: 0.8;
+               transform: translate3d(calc(var(--mx) * 15px), calc(var(--my) * 12px), 0); }
 
-    /* 2. Upper-Right: Chiaroscuro Side-Chest Titan */
-    .s-chest {
-      top: -2%;
-      right: -3%;
-      width: clamp(300px, 42vw, 620px);
-      height: clamp(360px, 58vh, 700px);
-      opacity: 0.8;
-      transform: translate3d(calc(var(--mx) * 18px), calc(var(--my) * -14px), 0);
-    }
-
-    /* 3. Lower-Left: Red Neon Gym Flex Silhouette */
-    .s-flex {
-      bottom: -4%;
-      left: -2%;
-      width: clamp(290px, 38vw, 560px);
-      height: clamp(360px, 56vh, 680px);
-      opacity: 0.72;
-      transform: translate3d(calc(var(--mx) * -14px), calc(var(--my) * 14px), 0);
-    }
-
-    /* 4. Lower-Right: Overhead LED Back Double-Bicep Pose */
-    .s-back {
-      bottom: -3%;
-      right: -4%;
-      width: clamp(320px, 45vw, 660px);
-      height: clamp(340px, 54vh, 640px);
-      opacity: 0.78;
-      transform: translate3d(calc(var(--mx) * 15px), calc(var(--my) * 12px), 0);
-    }
-
-    /* Mobile / Narrow Viewport Tuning: weave shadows along scroll depth so all 4 shine clearly behind the glass UI */
+    /* Phones: a zig-zag down the screen (right, left, right, left). Each photo sits
+       on its own side, so neighbours only meet in their soft faded edges. */
     @media (max-width: 860px) {
-      .s-chest {
-        top: 3%;
-        right: -18%;
-        width: 82vw;
-        height: 46vh;
-        opacity: 0.8;
-      }
-      .s-cbr {
-        top: 27%;
-        left: -20%;
-        width: 88vw;
-        height: 44vh;
-        opacity: 0.76;
-      }
-      .s-back {
-        top: 52%;
-        bottom: auto;
-        right: -16%;
-        width: 88vw;
-        height: 42vh;
-        opacity: 0.78;
-      }
-      .s-flex {
-        bottom: -2%;
-        left: -16%;
-        width: 80vw;
-        height: 45vh;
-        opacity: 0.74;
-      }
+      .s-chest { top: -5vh;  right: -22vw; left: auto; bottom: auto; width: 100vw; height: 40vh; opacity: 0.84; }
+      .s-cbr   { top: 19vh;  left: -24vw;  right: auto; bottom: auto; width: 104vw; height: 40vh; opacity: 0.82; }
+      .s-back  { top: 43vh;  right: -22vw; left: auto; bottom: auto; width: 100vw; height: 38vh; opacity: 0.82; }
+      .s-flex  { top: 65vh;  left: -22vw;  right: auto; bottom: auto; width: 96vw; height: 40vh; opacity: 0.8; }
     }
 
     /* Telemetry Cyber Grid */
