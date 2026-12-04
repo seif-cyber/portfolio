@@ -524,6 +524,7 @@
       display: flex; align-items: center; gap: 8px;
       font-weight: 700; font-size: 0.98rem; letter-spacing: -0.005em; color: #f7f9fe;
     }
+    .followers b { color: #e9fbff; font-weight: 700; font-variant-numeric: tabular-nums; }
     .t2 {
       margin-top: 3px; color: var(--muted); font-size: 0.79rem; font-weight: 500;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -885,6 +886,13 @@
           <span class="go"><svg class="i"><use href="#i-chevron-right"/></svg></span>
         </a>
 
+        <a class="link tt" href="https://www.tiktok.com/@khoz3a" target="_blank" rel="noopener">
+          <span class="link-glow" aria-hidden="true"></span>
+          <span class="ico"><svg class="i"><use href="#i-tiktok"/></svg></span>
+          <span class="txt"><span class="t1">TikTok <span class="tag">Vibes</span></span><span class="t2">@khoz3a<span class="followers" hidden> · <b data-followers>0</b> followers</span></span></span>
+          <span class="go"><svg class="i"><use href="#i-chevron-right"/></svg></span>
+        </a>
+
         <a class="link ig" href="https://www.instagram.com/khoz3a" target="_blank" rel="noopener">
           <span class="link-glow" aria-hidden="true"></span>
           <span class="ico"><svg class="i"><use href="#i-instagram"/></svg></span>
@@ -903,13 +911,6 @@
           <span class="link-glow" aria-hidden="true"></span>
           <span class="ico"><svg class="i"><use href="#i-flag"/></svg></span>
           <span class="txt"><span class="t1">Facebook Page <span class="tag">Content</span></span><span class="t2">Follow my social page</span></span>
-          <span class="go"><svg class="i"><use href="#i-chevron-right"/></svg></span>
-        </a>
-
-        <a class="link tt" href="https://www.tiktok.com/@khoz3a" target="_blank" rel="noopener">
-          <span class="link-glow" aria-hidden="true"></span>
-          <span class="ico"><svg class="i"><use href="#i-tiktok"/></svg></span>
-          <span class="txt"><span class="t1">TikTok <span class="tag">Vibes</span></span><span class="t2">@khoz3a</span></span>
           <span class="go"><svg class="i"><use href="#i-chevron-right"/></svg></span>
         </a>
 
@@ -992,6 +993,36 @@
       function bgReady() { root.classList.add('bg-ready'); }
       if (document.readyState === 'complete') bgReady();
       else window.addEventListener('load', bgReady);
+
+      // TikTok follower count, kept up to date by .github/workflows/tiktok-followers.yml.
+      // If the file is missing or empty, the row just shows the handle.
+      (function () {
+        var box = document.querySelector('.link.tt .followers');
+        if (!box || !window.fetch) return;
+        var out = box.querySelector('[data-followers]');
+        function fmt(n) {
+          // Rounded down, so the card never shows more followers than there are.
+          if (n >= 1e6) return String(Math.floor(n / (n >= 1e7 ? 1e6 : 1e5)) / (n >= 1e7 ? 1 : 10)) + 'M';
+          if (n >= 1e4) return String(Math.floor(n / (n >= 1e5 ? 1e3 : 1e2)) / (n >= 1e5 ? 1 : 10)) + 'K';
+          return n.toLocaleString('en-US');
+        }
+        fetch('/assets/data/social.json', { cache: 'no-cache' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            var n = d && d.tiktok && d.tiktok.followers;
+            if (typeof n !== 'number' || n < 0) return;
+            box.hidden = false;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { out.textContent = fmt(n); return; }
+            var t0 = 0, dur = 1100;
+            (function step(t) {
+              if (!t0) t0 = t;
+              var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+              out.textContent = fmt(Math.round(n * e));
+              if (k < 1) requestAnimationFrame(step);
+            })(performance.now());
+          })
+          .catch(function () {});
+      })();
 
       // Save contact (vCard)
       document.getElementById('saveContact').addEventListener('click', function () {

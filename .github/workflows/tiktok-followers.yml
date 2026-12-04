@@ -1,0 +1,69 @@
+# Keeps the TikTok follower count on seifhossam.com/card up to date.
+# Setup (once): see TIKTOK-SETUP.md.
+name: TikTok followers
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # every 6 hours
+  workflow_dispatch:
+    inputs:
+      auth_code:
+        description: "First time only: the code from seifhossam.com/card/tiktok-callback/"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  pages: write
+
+# Never run two at once: each run replaces the saved refresh token.
+concurrency:
+  group: tiktok-followers
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Get follower count from TikTok
+        env:
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_AUTH_CODE: ${{ inputs.auth_code }}
+          NEW_REFRESH_TOKEN_FILE: ${{ runner.temp }}/tt_refresh
+          SOCIAL_JSON: assets/data/social.json
+        run: python3 .github/scripts/tiktok_followers.py
+
+      - name: Save the new TikTok refresh token
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
+          OLD: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+        run: |
+          f="$RUNNER_TEMP/tt_refresh"
+          [ -s "$f" ] || exit 0
+          if [ "$(cat "$f")" = "$OLD" ]; then echo "Refresh token unchanged."; exit 0; fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Missing GH_SECRETS_TOKEN secret, so the TikTok login can't be saved (see TIKTOK-SETUP.md)."
+            exit 1
+          fi
+          gh secret set TIKTOK_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" < "$f"
+          rm -f "$f"
+          echo "Refresh token saved."
+
+      - name: Publish the new number
+        run: |
+          if git diff --quiet -- assets/data/social.json; then echo "No change."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data/social.json
+          git commit -m "Update TikTok follower count"
+          git push
+          # Ask GitHub Pages to rebuild the site with the new number.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" >/dev/null || echo "Pages will rebuild on its own."
+        env:
+          GH_TOKEN: ${{ github.token }}
