@@ -1,107 +1,87 @@
 #!/usr/bin/env python3
-"""Fetch the TikTok follower count for the card page (seifhossam.com/card).
+"""Read the follower count from the public TikTok profile page and save it for
+the card page (seifhossam.com/card). Run weekly by
+.github/workflows/tiktok-followers.yml.
 
-Uses TikTok's official API (Login Kit + Display API, scope user.info.stats).
-Run by .github/workflows/tiktok-followers.yml.
+This reads TikTok's public web page, not an official API, so TikTok may block
+it or change the page at any time. When that happens the script keeps the last
+saved number and only prints a warning, so the card keeps working.
 
 Environment:
-  TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET   the TikTok app's keys
-  TIKTOK_AUTH_CODE       (first run only) code from /card/tiktok-callback/
-  TIKTOK_REFRESH_TOKEN   (later runs) saved refresh token
-  NEW_REFRESH_TOKEN_FILE where to write the refresh token to save as a secret
-  SOCIAL_JSON            path of the JSON file the page reads
-  TIKTOK_API             optional base URL (for tests)
+  TIKTOK_USER   profile handle (default: khoz3a)
+  SOCIAL_JSON   JSON file the card reads (default: assets/data/social.json)
+  TIKTOK_URL    optional page URL override (for tests)
 """
+import gzip
 import json
 import os
-import sys
-import urllib.error
-import urllib.parse
+import re
 import urllib.request
 from datetime import datetime, timezone
 
-API = os.environ.get("TIKTOK_API", "https://open.tiktokapis.com")
-REDIRECT_URI = "https://seifhossam.com/card/tiktok-callback/"
+USER = os.environ.get("TIKTOK_USER", "khoz3a")
+URL = os.environ.get("TIKTOK_URL", f"https://www.tiktok.com/@{USER}")
+OUT = os.environ.get("SOCIAL_JSON", "assets/data/social.json")
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Accept-Encoding": "gzip",
+}
 
 
-def fail(msg):
-    print(f"::error::{msg}")
-    sys.exit(1)
+def warn(msg):
+    print(f"::warning::{msg} The card keeps the last saved number.")
 
 
-def mask(value):
-    if value:
-        print(f"::add-mask::{value}")
+def fetch():
+    req = urllib.request.Request(URL, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        body = r.read()
+        if r.headers.get("Content-Encoding") == "gzip":
+            body = gzip.decompress(body)
+    return body.decode("utf-8", "replace")
 
 
-def call(req):
+def from_page_data(html):
+    """The profile data TikTok embeds in the page as JSON."""
+    m = re.search(r'<script[^>]+id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)</script>', html, re.S)
+    if not m:
+        return None
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", "replace")[:500]
-        fail(f"TikTok API HTTP {e.code}: {body}")
+        data = json.loads(m.group(1))
+        info = data["__DEFAULT_SCOPE__"]["webapp.user-detail"]["userInfo"]
+        if info["user"]["uniqueId"].lower() != USER.lower():
+            return None
+        stats = info.get("statsV2") or info.get("stats") or {}
+        return int(stats["followerCount"])
+    except (ValueError, KeyError, TypeError):
+        return None
 
 
-def token(params):
-    data = urllib.parse.urlencode(params).encode()
-    req = urllib.request.Request(
-        f"{API}/v2/oauth/token/",
-        data=data,
-        headers={"Content-Type": "application/x-www-form-urlencoded", "Cache-Control": "no-cache"},
-    )
-    res = call(req)
-    if "access_token" not in res:
-        fail(f"TikTok token error: {res.get('error')} {res.get('error_description', '')}".strip())
-    mask(res["access_token"])
-    mask(res.get("refresh_token"))
-    return res
+def from_raw_text(html):
+    """Fallback: the first "followerCount" number anywhere in the page."""
+    m = re.search(r'"followerCount"\s*:\s*"?(\d+)"?', html)
+    return int(m.group(1)) if m else None
 
 
 def main():
-    key = os.environ.get("TIKTOK_CLIENT_KEY", "").strip()
-    secret = os.environ.get("TIKTOK_CLIENT_SECRET", "").strip()
-    code = os.environ.get("TIKTOK_AUTH_CODE", "").strip()
-    refresh = os.environ.get("TIKTOK_REFRESH_TOKEN", "").strip()
-    out_json = os.environ.get("SOCIAL_JSON", "assets/data/social.json")
-    out_token = os.environ.get("NEW_REFRESH_TOKEN_FILE", "")
-    mask(secret)
-    mask(code)
-    mask(refresh)
-
-    if not key or not secret:
-        fail("Missing TIKTOK_CLIENT_KEY / TIKTOK_CLIENT_SECRET repository secrets (see TIKTOK-SETUP.md).")
-
-    base = {"client_key": key, "client_secret": secret}
-    if code:
-        tok = token({**base, "code": urllib.parse.unquote(code), "grant_type": "authorization_code",
-                     "redirect_uri": REDIRECT_URI})
-    elif refresh:
-        tok = token({**base, "grant_type": "refresh_token", "refresh_token": refresh})
+    try:
+        html = fetch()
+    except Exception as e:  # network error, blocked, timeout
+        warn(f"Couldn't open the TikTok page ({e}).")
+        return
+    if "__UNIVERSAL_DATA_FOR_REHYDRATION__" in html:
+        count = from_page_data(html)  # page data present: trust only that (and only for @khoz3a)
     else:
-        fail("Not connected yet: run the workflow once with auth_code (see TIKTOK-SETUP.md).")
-
-    if "user.info.stats" not in tok.get("scope", ""):
-        fail("The TikTok permission user.info.stats was not granted. Add it to the app and connect again.")
-
-    if out_token and tok.get("refresh_token"):
-        with open(out_token, "w") as f:
-            f.write(tok["refresh_token"])
-
-    req = urllib.request.Request(
-        f"{API}/v2/user/info/?fields=follower_count",
-        headers={"Authorization": f"Bearer {tok['access_token']}"},
-    )
-    res = call(req)
-    err = (res.get("error") or {}).get("code", "ok")
-    if err != "ok":
-        fail(f"TikTok user info error: {err} {(res.get('error') or {}).get('message', '')}".strip())
-    count = ((res.get("data") or {}).get("user") or {}).get("follower_count")
-    if not isinstance(count, int):
-        fail("TikTok did not return follower_count.")
+        count = from_raw_text(html)
+    if count is None or count < 0:
+        warn("TikTok page loaded but had no follower count (TikTok may have blocked or changed the page).")
+        return
 
     try:
-        with open(out_json) as f:
+        with open(OUT) as f:
             data = json.load(f)
     except (OSError, ValueError):
         data = {}
@@ -110,8 +90,8 @@ def main():
     if old == count:
         return
     data["tiktok"] = {"followers": count, "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
-    os.makedirs(os.path.dirname(out_json) or ".", exist_ok=True)
-    with open(out_json, "w") as f:
+    os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
+    with open(OUT, "w") as f:
         json.dump(data, f, indent=2)
         f.write("\n")
 
